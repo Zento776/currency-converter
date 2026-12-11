@@ -1,15 +1,16 @@
-RATES = {
-    "USD": 1.00,
-    "AUD": 1.54,
-    "EUR": 0.92,
-    "GBP": 0.79,
-    "JPY": 153.50,
-    "CAD": 1.39,
-    "INR": 84.40,
-}
+import requests
+def get_rates():
+    response = requests.get("https://api.frankfurter.dev/v1/latest", params={"base": "USD"}, timeout=10)
+    data = response.json()
+    rates = data["rates"]
+    rates["USD"] = 1.0  # the API leaves out the base currency, so add it back
+    return rates
+
+
 
 def main():
     print("Welcome to the currency converter!")
+    RATES = get_rates()
     while True:
         while True:
             text = input('please enter the amount you would like to convert (or type "exit" to quit): ').strip().lower()
@@ -26,23 +27,23 @@ def main():
             except ValueError:
                 print("Invalid number. Please try again.")
 
-        from_currency = get_currency("please enter the currency you would like to convert from eg.(USD,AUD,EUR,GBP,JPY,CAD,INR):")
-        to_currency = get_currency("please enter the currency you would like to convert to eg.(USD,AUD,EUR,GBP,JPY,CAD,INR):")
+        from_currency = get_currency("please enter the currency you would like to convert from eg.(USD,AUD,EUR,GBP,JPY,CAD,INR):", RATES)
+        to_currency = get_currency("please enter the currency you would like to convert to eg.(USD,AUD,EUR,GBP,JPY,CAD,INR):", RATES)
 
-        result = convert(amount, from_currency, to_currency)
+        result = convert(amount, from_currency, to_currency, RATES)
         print(f"{amount:,.2f} {from_currency} = {result:,.2f} {to_currency}")
 
-def get_currency(prompt):
+def get_currency(prompt, RATES):
     while True:
         currency = input(prompt).strip().upper()
         if currency in RATES:
             return currency
         else:
-            print("Invalid currency. Please try again. here are the available currencies: USD, AUD, EUR, GBP, JPY, CAD, INR.")
+            print(f"Invalid currency. Available currencies: {', '.join(sorted(RATES))}")
 
-def convert(amount, from_curr, to_curr):
+def convert(amount, from_curr, to_curr, RATES):
     amt_in_usd = amount / RATES[from_curr]
     return amt_in_usd * RATES[to_curr]
 
-if __name__ == "__main__":
+if __name__ == "__main__": 
     main()
