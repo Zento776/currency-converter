@@ -1,6 +1,7 @@
 import requests
 def get_rates():
     response = requests.get("https://api.frankfurter.dev/v1/latest", params={"base": "USD"}, timeout=10)
+    response.raise_for_status() # raise an error if the request failed
     data = response.json()
     rates = data["rates"]
     rates["USD"] = 1.0  # the API leaves out the base currency, so add it back
@@ -10,7 +11,11 @@ def get_rates():
 
 def main():
     print("Welcome to the currency converter!")
-    RATES = get_rates()
+    try:
+        RATES = get_rates()
+    except requests.RequestException:
+        print("Error fetching currency rates. Please check your internet connection and try again.")
+        return
     while True:
         while True:
             text = input('please enter the amount you would like to convert (or type "exit" to quit): ').strip().lower()
