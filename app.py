@@ -8,7 +8,7 @@ Reuses the logic from currency_converter.py. This file only handles the web page
 import requests
 import streamlit as st
 
-from currency_converter import convert, get_rates, load_history, save_history
+from currency_converter import convert, get_rates, load_history, make_record, save_history
 
 st.title("Currency Converter")
 
@@ -42,5 +42,16 @@ currencies = sorted(rates)
 from_currency = st.selectbox("From", currencies, index=currencies.index("USD"))
 to_currency = st.selectbox("To", currencies, index=currencies.index("AUD"))
 
-result = convert(amount, from_currency, to_currency, rates)
-st.success(f"{amount:,.2f} {from_currency} = {result:,.2f} {to_currency}")
+history = load_history()
+
+if st.button("Convert"):
+    result = convert(amount, from_currency, to_currency, rates)
+    st.success(f"{amount:,.2f} {from_currency} = {result:,.2f} {to_currency}")
+
+    history.append(make_record(amount, from_currency, to_currency, result))
+    save_history(history)
+st.subheader("Conversion History")
+if history:
+    st.dataframe(history[::-1])  # Show the most recent conversions first
+else:
+    st.info("No conversions yet. Your conversion history will appear here.")

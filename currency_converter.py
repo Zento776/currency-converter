@@ -54,6 +54,16 @@ def save_history(history):
     with open(HISTORY_FILE, "w") as f:
         json.dump(history, f, indent=2)
 
+def make_record(amount, from_curr, to_curr, result):
+    """Build one history entry (a dict) describing a single conversion."""
+    return {
+        "timestamp": datetime.now().isoformat(timespec="seconds"),
+        "amount": amount,
+        "from": from_curr,
+        "to": to_curr,
+        "result": round(result, 2),
+    }
+
 
 def main():
     print("Welcome to the currency converter!")
@@ -98,13 +108,7 @@ def main():
 
         # Record this conversion and save straight away, so nothing is lost
         # even if the user closes the window instead of typing "exit"
-        record = {
-            "timestamp": datetime.now().isoformat(timespec="seconds"),
-            "amount": amount,
-            "from": from_currency,
-            "to": to_currency,
-            "result": round(result, 2),
-        }
+        record = make_record(amount, from_currency, to_currency, result)
         history.append(record)
         save_history(history)
 
